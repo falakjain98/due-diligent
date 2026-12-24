@@ -111,6 +111,30 @@ python scripts/eval_assistant.py     # the fixed 13-question set
 ```
 Results and how it works: [docs/tool-calling.md](docs/tool-calling.md).
 
+## Ask the filings (RAG)
+
+Answers questions from the latest 10-K filings, citing the company, filing and section of
+every sentence. Install the extras with `pip install -e ".[llm,edgar,rag]"`, download the
+filings (`scripts/download_10ks.py`), then:
+
+```bash
+python scripts/build_index.py      # chunk Items 1, 1A and 7, embed, store in Chroma (data/rag/)
+python scripts/ask_filings.py "What are Tesla's main risks around its supply chain?"
+python scripts/try_filings_qa.py   # 10 fixed questions -> output/filings_qa/<date>/
+```
+
+Example (shortened):
+
+> Tesla also faces volatile or unstable supplies of battery raw materials such as lithium
+> and nickel... [2][5]
+>
+> [2] Tesla, Inc. (TSLA), 10-K filed 2026-01-29, Item 1A Risk Factors
+
+Hybrid search (vectors + BM25, merged with reciprocal rank fusion) and an LLM reranker
+pick 5 excerpts; Python checks every citation. First look: 9 of 10 questions correct,
+right section found for 8 of 8. Details in [docs/filings-qa.md](docs/filings-qa.md).
+Summaries of filings, not investment advice.
+
 ## Configuration
 All settings live in `src/due_diligent/config.py`. Edit them there; no code changes needed.
  
@@ -161,7 +185,10 @@ due-diligent/
 │   ├── extract.py              # LLM extraction into a Pydantic schema, plus grounding checks
 │   ├── xbrl.py                 # checks extracted numbers against XBRL company facts
 │   ├── tools.py                # the screener as LLM tools: validated inputs, JSON outputs
-│   └── assistant.py            # tool-calling loop (OpenAI) with a round limit and grounding check
+│   ├── assistant.py            # tool-calling loop (OpenAI) with a round limit and grounding check
+│   ├── chunking.py             # 10-K sections cut into ~300-word chunks with citation metadata
+│   ├── retrieval.py            # Chroma index, BM25, rank fusion, LLM reranker
+│   └── filings_qa.py           # answers from excerpts with [n] citations, checked in Python
 ├── docs/                       # notes and write-ups (LLM fundamentals, provider comparison, 10-K extraction)
 ├── scripts/                    # one-off experiments, not part of the package
 ├── tests/                      # pytest suite, no network needed
@@ -188,6 +215,7 @@ due-diligent/
 - **The model copies numbers; Python does the maths.** Extraction returns each amount as printed plus its scale ("416,161", "millions"), and Python converts it to dollars. That way every number can be checked against the filing text and against XBRL, and a scale slip shows up as an obvious 1000x miss.
 - **Ask SEC once.** Every EDGAR reply is saved on disk by URL, so later steps (token counts, extraction, checks) read from disk, and reruns are free and polite.
 - **One codebase, local or cloud.** The same pipeline runs from local CSVs (no AWS needed) or from S3, switched by one setting.
+
 ## Performance
 | What | Time |
 |---|---|
@@ -205,6 +233,8 @@ API times measured with `curl -w "%{time_total}"` against a local uvicorn on EC2
 - **[Done]** **LLM fundamentals:** a provider-neutral note writer (Claude or OpenAI) and a blind two-provider comparison on cost, speed and quality ([results](docs/provider-comparison.md))
 - **[Done]** **Read the filings:** pull 10-Ks from SEC EDGAR and extract structured, validated data with an LLM, checked against XBRL ([results](docs/10k-extraction.md))
 - **[Done]** **Tool calling:** the screener as three validated, read-only LLM tools, with a 13-question graded run ([results](docs/tool-calling.md))
-- **Ask the filings:** retrieval over 10-K sections with citations, plus an evaluation set to measure answer accuracy
+- **[Done]** **Ask the filings:** retrieval over 10-K sections (Chroma, hybrid BM25 + vectors, LLM reranker) with checked citations ([results](docs/filings-qa.md))
+- **Evaluate the filings Q&A:** a 50+ question eval set with XBRL-checked numbers, measuring retrieval hit rate, accuracy and citation correctness
 - **Research analyst agent:** screen, read the filings, and write a cited one-page memo per company, with guardrails against prompt injection and against anything resembling investment advice
 - **Deploy:** cloud deployment with tracing of every LLM call (cost, latency, tokens)
+- **Ideas:** earnings releases in the index; a dedicated reranker (cross-encoder or rerank API)

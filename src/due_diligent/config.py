@@ -50,6 +50,7 @@ OPENAI_REASONING_EFFORT = "low"  # set to None if the model rejects a reasoning 
 PRICES_PER_MILLION = {
     "claude-opus-5-5": (4.00, 20.00),
     "gpt-6-luna": (0.1, 0.2),
+    "text-embedding-3-small": (0.02, 0.0),   # embeddings: input only. Checked 12/2026; check again
 }
 
 EDGAR_CACHE_DIR = "data/edgar"   # git-ignored; every download is kept so reruns don't ask SEC again
@@ -64,3 +65,16 @@ XBRL_TOLERANCE = 0.01             # within 1% counts as a match (filings round t
 ASSISTANT_MODEL = OPENAI_MODEL
 ASSISTANT_REASONING_EFFORT = "low"
 ASSISTANT_MAX_ROUNDS = 5   # model calls per question; stops a confused model from looping forever
+
+# Filings Q&A: chunk 10-K sections, embed them, search, answer with citations
+EMBEDDING_MODEL = "text-embedding-3-small"  # same model as the week 4 embeddings experiment
+RAG_INDEX_DIR = "data/rag"       # git-ignored, like data/edgar; delete it to rebuild from scratch
+RAG_COLLECTION = "filings_v1"    # new name when chunking or the embedding model changes
+CHUNK_MAX_WORDS = 300            # about 400 tokens: a few paragraphs, one idea or two
+CHUNK_OVERLAP_WORDS = 60         # a new chunk repeats the previous chunk's last paragraph if it is this short
+RAG_CANDIDATES = 20              # how many chunks each search (vector, keyword) returns before fusing
+RAG_TOP_K = 5                    # chunks the answer model sees
+RAG_HYBRID = True                # False = vector search only (for before/after comparisons)
+RAG_RERANK = True                # False = skip the reranker (saves one model call per question)
+QA_MODEL = OPENAI_MODEL          # answers and reranking, same cost reason as weeks 5 and 6
+QA_REASONING_EFFORT = "low"
