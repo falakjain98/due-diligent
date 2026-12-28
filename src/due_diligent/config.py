@@ -78,3 +78,12 @@ RAG_HYBRID = True                # False = vector search only (for before/after 
 RAG_RERANK = True                # False = skip the reranker (saves one model call per question)
 QA_MODEL = OPENAI_MODEL          # answers and reranking, same cost reason as weeks 5 and 6
 QA_REASONING_EFFORT = "low"
+
+# Evaluating the filings Q&A
+EVAL_QUESTIONS = "evals/filings_qa_questions.csv"  # the fixed question set; regenerate only on purpose
+EVAL_RUNS_DIR = "evals/runs"     # one folder per run: results.csv (committed) + config.json
+EVAL_NUMBER_TOLERANCE = 0.005    # an answer's number counts if within 0.5% of XBRL
+JUDGE_MODEL = OPENAI_MODEL       # grades answers and citations; checked against your own grades first
+JUDGE_REASONING_EFFORT = "medium"  # a judge should think a bit more than the system it grades
+RAG_DEDUPE = False               # True = drop near-duplicate excerpts from the final top_k (change 2)
+RAG_DEDUPE_OVERLAP = 0.5         # duplicates: half the smaller chunk's 8-word runs also appear in the other

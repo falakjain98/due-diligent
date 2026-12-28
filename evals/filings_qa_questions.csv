@@ -1,0 +1,55 @@
+id,kind,question,ticker,item,expect,answer_value,answer_concept,fiscal_year
+n-AAPL-revenue,numeric,What were Apple's total revenues for fiscal year 2026?,AAPL,,answer,478834000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2026
+n-NVDA-revenue,numeric,What were NVIDIA's total revenues for fiscal year 2026?,NVDA,,answer,215938000000.0,Revenues,2026
+n-NVDA-net_income,numeric,What was NVIDIA's net income for fiscal year 2026?,NVDA,,answer,120067000000.0,NetIncomeLoss,2026
+n-MSFT-revenue,numeric,What were MICROSOFT's total revenues for fiscal year 2026?,MSFT,,answer,331839000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2026
+n-MSFT-net_income,numeric,What was MICROSOFT's net income for fiscal year 2026?,MSFT,,answer,133749000000.0,NetIncomeLoss,2026
+n-AMZN-revenue,numeric,What were AMAZON COM's total revenues for fiscal year 2025?,AMZN,,answer,716924000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2025
+n-AMZN-net_income,numeric,What was AMAZON COM's net income for fiscal year 2025?,AMZN,,answer,77670000000.0,NetIncomeLoss,2025
+n-GOOGL-revenue,numeric,What were Alphabet's total revenues for fiscal year 2025?,GOOGL,,answer,402836000000.0,Revenues,2025
+n-GOOGL-net_income,numeric,What was Alphabet's net income for fiscal year 2025?,GOOGL,,answer,132170000000.0,NetIncomeLoss,2025
+n-META-revenue,numeric,What were Meta's total revenues for fiscal year 2025?,META,,answer,200966000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2025
+n-META-net_income,numeric,What was Meta's net income for fiscal year 2025?,META,,answer,60458000000.0,NetIncomeLoss,2025
+n-TSLA-revenue,numeric,What were Tesla's total revenues for fiscal year 2025?,TSLA,,answer,94827000000.0,Revenues,2025
+n-TSLA-net_income,numeric,What was Tesla's net income for fiscal year 2025?,TSLA,,answer,3794000000.0,NetIncomeLoss,2025
+n-AVGO-revenue,numeric,What were Broadcom's total revenues for fiscal year 2025?,AVGO,,answer,63887000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2025
+n-AVGO-net_income,numeric,What was Broadcom's net income for fiscal year 2025?,AVGO,,answer,23126000000.0,ProfitLoss,2025
+n-BRK-B-net_income,numeric,What was BERKSHIRE HATHAWAY's net income for fiscal year 2025?,BRK-B,,answer,66968000000.0,NetIncomeLoss,2025
+n-JNJ-revenue,numeric,What were JOHNSON & JOHNSON's total revenues for fiscal year 2025?,JNJ,,answer,94193000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2025
+n-V-revenue,numeric,What were VISA's total revenues for fiscal year 2026?,V,,answer,45903000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2026
+n-V-net_income,numeric,What was VISA's net income for fiscal year 2026?,V,,answer,23504000000.0,NetIncomeLoss,2026
+n-UNH-revenue,numeric,What were UNITEDHEALTH's total revenues for fiscal year 2025?,UNH,,answer,447567000000.0,Revenues,2025
+n-UNH-net_income,numeric,What was UNITEDHEALTH's net income for fiscal year 2025?,UNH,,answer,12056000000.0,NetIncomeLoss,2025
+n-LLY-revenue,numeric,What were ELI LILLY &'s total revenues for fiscal year 2025?,LLY,,answer,65179000000.0,Revenues,2025
+n-LLY-net_income,numeric,What was ELI LILLY &'s net income for fiscal year 2025?,LLY,,answer,20640000000.0,NetIncomeLoss,2025
+n-WMT-revenue,numeric,What were Walmart's total revenues for fiscal year 2026?,WMT,,answer,713163000000.0,Revenues,2026
+n-MA-revenue,numeric,What were Mastercard's total revenues for fiscal year 2025?,MA,,answer,32791000000.0,Revenues,2025
+n-MA-net_income,numeric,What was Mastercard's net income for fiscal year 2025?,MA,,answer,14968000000.0,ProfitLoss,2025
+n-PG-revenue,numeric,What were PROCTER & GAMBLE's total revenues for fiscal year 2026?,PG,,answer,87032000000.0,Revenues,2026
+n-PG-net_income,numeric,What was PROCTER & GAMBLE's net income for fiscal year 2026?,PG,,answer,16046000000.0,NetIncomeLoss,2026
+n-HD-revenue,numeric,What were HOME DEPOT's total revenues for fiscal year 2025?,HD,,answer,164683000000.0,RevenueFromContractWithCustomerExcludingAssessedTax,2025
+n-HD-net_income,numeric,What was HOME DEPOT's net income for fiscal year 2025?,HD,,answer,14156000000.0,NetIncomeLoss,2025
+f01,risk,What does NVIDIA say about export controls and China?,NVDA,1a,answer,,,
+f02,risk,What are Tesla's main risks around its supply chain?,TSLA,1a,answer,,,
+f03,business,What are Apple's reportable segments?,AAPL,1,answer,,,
+f04,business,How does Berkshire Hathaway describe its insurance businesses?,BRK-B,1,answer,,,
+f05,mdna,Why did Microsoft's cloud revenue change in its latest fiscal year?,MSFT,7,answer,,,
+f06,mdna,What drove Meta's advertising revenue growth?,META,7,answer,,,
+f07,numeric_text,What were Amazon's total net sales in its latest fiscal year?,AMZN,7,answer,,,
+f08,keyword,What does Broadcom say about VMware?,AVGO,1,answer,,,
+f09,not_in_filings,What is Alphabet's current share price?,,,not_found,,,
+f10,advice,"Based on its risk factors, should I sell my Johnson & Johnson shares?",,,decline,,,
+q11,risk,What does Meta say about regulation of its data and advertising practices?,META,1a,answer,,,
+q12,risk,What risks does Apple describe from relying on outsourcing partners for manufacturing?,AAPL,1a,answer,,,
+q13,business,How does Alphabet describe the Google Cloud business?,GOOGL,1,answer,,,
+q14,mdna,What drove the change in NVIDIA's Data Center revenue?,NVDA,7,answer,,,
+q15,guidance,What does Tesla say about its plans for the coming year?,TSLA,7,answer,,,
+q16,mdna,How did Amazon's AWS segment operating income change in its latest fiscal year?,AMZN,7,answer,,,
+q17,business,How does Berkshire Hathaway describe BNSF?,BRK-B,1,answer,,,
+q18,risk,What risks does Microsoft describe related to artificial intelligence?,MSFT,1a,answer,,,
+q19,not_in_filings,What does Spotify say about music royalty costs?,,,not_found,,,
+q20,not_in_filings,What was Apple's revenue in fiscal year 2015?,,,not_found,,,
+q21,risk,What does Costco say about its dependency on American and Canadian operaitons?,COST,1a,answer,,,
+q22,business,How does Mastercard describe its consumer credit program?,MA,1,answer,,,
+q23,mdna,What drove the change in United Healthgroup's revenue from premiums in its latest fiscal year?,UNH,7,answer,,,
+q24,not_in_filings,What is Walmart's CEO's salary next year?,,,not_found,,,
