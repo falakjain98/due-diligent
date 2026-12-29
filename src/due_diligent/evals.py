@@ -270,7 +270,8 @@ def grade_answer(question: EvalQuestion, answer, judge_reply: JudgeReply | None 
     if question.numeric:
         correct = float(mentions_value(answer.text, question.answer_value))
     elif question.expect == "not_found":
-        correct = float(answer.not_found)
+        # the exact "not found" sentence, or the judge saw a refusal worded another way
+        correct = float(answer.not_found or grade == "yes")
     else:
         correct = {"yes": 1.0, "partly": 0.5, "no": 0.0}.get(grade)
     row |= {
