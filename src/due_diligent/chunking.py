@@ -126,15 +126,21 @@ def pack_paragraphs(paragraphs: list[str], max_words: int = config.CHUNK_MAX_WOR
     return chunks
 
 
-def chunk_filing(filing: Filing, text: str, items: dict[str, str] = RAG_ITEMS) -> list[Chunk]:
-    """Every chunk of the chosen sections of one filing. A missing section is logged and skipped."""
+def chunk_filing(filing: Filing, text: str, items: dict[str, str] = RAG_ITEMS,
+                 max_words: int = config.CHUNK_MAX_WORDS,
+                 overlap_words: int = config.CHUNK_OVERLAP_WORDS) -> list[Chunk]:
+    """Every chunk of the chosen sections of one filing. A missing section is logged and skipped.
+
+    max_words and overlap_words default to config; week 8's chunk-size experiment passes others.
+    """
     sections = find_sections(text)
     chunks: list[Chunk] = []
     for item in items:
         if item not in sections:
             logger.warning("%s: Item %s not found, skipping it", filing.ticker, item.upper())
             continue
-        for position, chunk_text in enumerate(pack_paragraphs(split_paragraphs(sections[item]))):
+        pieces = pack_paragraphs(split_paragraphs(sections[item], max_words), max_words, overlap_words)
+        for position, chunk_text in enumerate(pieces):
             chunks.append(Chunk(
                 id=f"{filing.ticker}-{filing.accession}-{item}-{position:03d}",
                 ticker=filing.ticker, company=filing.company, form=filing.form,

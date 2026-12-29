@@ -57,6 +57,7 @@ class FilingAnswer(BaseModel):
     vector_ids: list[str] = Field(default_factory=list)   # each search step's ranking, to see where a miss happened
     keyword_ids: list[str] = Field(default_factory=list)
     fused_ids: list[str] = Field(default_factory=list)
+    duplicate_ids: list[str] = Field(default_factory=list)  # excerpts skipped as near-copies (week 8)
     model: str
     prompt_version: str
     input_tokens: int              # answer call plus reranker call
@@ -142,7 +143,8 @@ class FilingsQA:
             unsupported_numbers=unsupported_numbers(text, [chunks[n - 1] for n in valid]),
             not_found=NOT_FOUND.rstrip(".") in text,
             reranked=retrieval.reranked, vector_ids=retrieval.vector_ids,
-            keyword_ids=retrieval.keyword_ids, fused_ids=retrieval.fused_ids, model=self.model, prompt_version=PROMPT_VERSION,
+            keyword_ids=retrieval.keyword_ids, fused_ids=retrieval.fused_ids,
+            duplicate_ids=retrieval.duplicate_ids, model=self.model, prompt_version=PROMPT_VERSION,
             input_tokens=input_tokens, output_tokens=output_tokens,
             latency_s=round(time.perf_counter() - start, 3),
         )

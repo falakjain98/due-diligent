@@ -58,3 +58,9 @@ def test_missing_section_is_skipped():
 def test_metadata_round_trips_into_a_chunk():
     chunk = chunk_filing(FILING, filing_text(FILING_HTML))[0]
     assert Chunk(id=chunk.id, text=chunk.text, **chunk.metadata()) == chunk
+
+def test_chunk_filing_takes_a_smaller_chunk_size():
+    text = filing_text(FILING_HTML)
+    default, small = chunk_filing(FILING, text), chunk_filing(FILING, text, max_words=8, overlap_words=0)
+    assert len(small) > len(default)
+    assert all(len(c.text.split()) <= 8 for c in small)
