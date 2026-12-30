@@ -134,3 +134,20 @@ def test_retriever_dedupe_fills_top_k_from_the_next_candidates():
     deduped = Retriever(index, hybrid=True, top_k=3, dedupe=True).search("export controls China")
     assert len(deduped.chunks) == 3 and deduped.duplicate_ids and not plain.duplicate_ids
     assert len({c.text for c in deduped.chunks}) == 3
+
+def test_tokenize_drops_possessives_so_company_names_match():
+    assert tokenize("What are Tesla's main risks?") == ["tesla", "main", "risks"]
+    assert tokenize("the company’s products") == ["company", "products"]        # curly apostrophe
+    assert tokenize("Tesla, Inc. (TSLA) 10-K") == ["tesla", "inc", "tsla", "10-k"]
+
+def test_keyword_search_finds_the_company_named_with_a_possessive():
+    # Before the fix, "tesla's" never matched "Tesla" in the header, so P&G's chunk (which
+    # shares "suppliers") won. Three companies, because BM25 gives a word in half the chunks no weight.
+    names = {"TSLA": "Tesla", "PG": "Procter", "HD": "Home Depot"}
+    chunks = [chunk("TSLA", "1a", 0, "Shortages of battery cells could delay production."),
+              chunk("PG", "1a", 0, "Our suppliers may fail to deliver raw materials and packaging."),
+              chunk("HD", "1a", 0, "Store traffic depends on the housing market.")]
+    for c in chunks:  # make the header carry the real company names, as in the index
+        object.__setattr__(c, "company", names[c.ticker])
+    hits = KeywordIndex(chunks).search("What are Tesla's main risks from suppliers?")
+    assert hits[0].ticker == "TSLA"

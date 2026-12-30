@@ -131,11 +131,16 @@ of on or our than that the their this to was were what when where which who why 
 we us you your they them""".split())
 _TOKEN = re.compile(r"[a-z0-9]+(?:[.&'-][a-z0-9]+)*")
 
-
 def tokenize(text: str) -> list[str]:
-    """Lowercase words and numbers, stop words removed: 'Apple's iPhone revenue' -> ["apple's", 'iphone', 'revenue']."""
-    return [token for token in _TOKEN.findall(text.lower()) if token not in _STOPWORDS]
+    """Lowercase words and numbers, stop words removed: 'Apple’s iPhone revenue' -> ['apple', 'iphone', 'revenue'].
 
+    Curly apostrophes count as straight ones, and a possessive 's is dropped, so "Tesla's"
+    in a question matches "Tesla, Inc." in a chunk header. (Before week 8 it kept "tesla's"
+    as one token, so company names in questions never matched: see docs/filings-qa-eval.md.)
+    """
+    text = text.lower().replace("\u2019", "'")
+    tokens = (token[:-2] if token.endswith("'s") else token for token in _TOKEN.findall(text))
+    return [token for token in tokens if token and token not in _STOPWORDS]
 
 class KeywordIndex:
     """BM25 over the chunk texts: rewards chunks that share the question's rarer words."""
