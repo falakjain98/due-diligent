@@ -13,7 +13,7 @@ python scripts/try_filings_qa.py                  # 10 fixed questions, saved fo
 ## How it works
 
 1. **Chunk** (`chunking.py`): Items 1 (Business), 1A (Risk Factors) and 7 (MD&A) of each
-   10-K, split into chunks of about 300 words that never cross a section. Each chunk keeps
+   10-K, split into chunks of about 150 words that never cross a section. Each chunk keeps
    its company, filing date, accession number and Item.
 2. **Index** (`retrieval.py`): chunks embedded with `text-embedding-3-small`, with a
    company-and-section header in front, and stored in Chroma on disk (`data/rag/`).
@@ -27,7 +27,7 @@ python scripts/try_filings_qa.py                  # 10 fixed questions, saved fo
 
 | Choice | Why |
 |---|---|
-| Chunks inside sections, ~300 words, short overlap | Citations are always true; about one idea per chunk |
+| Chunks inside sections, ~150 words, short overlap | Citations are always true; about one idea per chunk |
 | Company and section header in the embedded text | "Revenue grew 6%" says whose revenue, so questions that name a company land on its filing |
 | Chroma | Runs inside Python and saves to disk: no server, account or bill |
 | Our own embeddings (`embedding_function=None`) | Chunks and questions must be embedded by the same, chosen model |
@@ -38,8 +38,8 @@ python scripts/try_filings_qa.py                  # 10 fixed questions, saved fo
 ## Index
 
 20 companies (the 10 sample tickers plus 10 more large S&P 500 names), latest 10-K each:
-**2,142 chunks, about 544,638 words (~735,000 tokens)**. At $0.02 per million tokens,
-building the index costs about 1.5 cents (estimated from the token count). Rebuilding
+**4,371 chunks, about 544,638 words (~735,000 tokens)**. At $0.02 per million tokens,
+building the index costs about 1.1 cents (estimated from the token count). Rebuilding
 costs nothing: chunk ids are stable, so stored chunks are skipped ("Added 0 new chunks").
 
 ## First look: 10 questions
@@ -130,10 +130,10 @@ Most input tokens are the reranker reading 20 candidate chunks; the answer call 
 - 20 companies, latest 10-K only, Items 1, 1A and 7 only: no financial statements (Item 8),
   no earnings releases, no older filings.
 - Sections come from "Item N." headings; a filing with unusual headings loses that section.
-- BM25 tokenizer bug with possessives (above): keyword search is weaker than it should be.
-- The same paragraph often appears in both Item 1 and Item 7, so duplicates can take two of
-  the five slots (seen on the VMware question).
+- BM25 tokenizer bug with possessives: fixed in week 8 ([eval](filings-qa-eval.md)).
+- The same paragraph often appears in both Item 1 and Item 7; near-duplicate excerpts are
+  now dropped (week 8), though it rarely fires.
+- The 10-question first look above is superseded by the 54-question eval in
+  [filings-qa-eval.md](filings-qa-eval.md).
 - The number check is a flag, not proof; the reranker is a general model, not one trained
   for reranking.
-- 10 questions is a first look, not an evaluation. W13 measures retrieval hit rate, answer
-  accuracy and citation correctness on 50+ questions, with numbers checked against XBRL.
