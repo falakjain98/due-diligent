@@ -196,7 +196,6 @@ due-diligent/
 │   ├── chunking.py             # 10-K sections cut into ~150 -word chunks with citation metadata
 │   ├── retrieval.py            # Chroma index, BM25, rank fusion, LLM reranker
 │   ├── filings_qa.py           # answers from excerpts with [n] citations, checked in Python
-│   ├── filings_qa.py           # answers from excerpts with [n] citations, checked in Python
 │   ├── evals.py                # eval question set, XBRL answer key, grading, LLM judge
 │   └── stats.py                # bootstrap intervals, McNemar test, judge agreement
 ├── docs/                       # notes and write-ups (LLM fundamentals, provider comparison, 10-K extraction)

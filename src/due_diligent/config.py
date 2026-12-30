@@ -86,5 +86,4 @@ EVAL_RUNS_DIR = "evals/runs"     # one folder per run: results.csv (committed) +
 EVAL_NUMBER_TOLERANCE = 0.005    # an answer's number counts if within 0.5% of XBRL
 JUDGE_MODEL = OPENAI_MODEL       # grades answers and citations; checked against your own grades first
 JUDGE_REASONING_EFFORT = "medium"  # a judge should think a bit more than the system it grades
-RAG_DEDUPE = False               # True = drop near-duplicate excerpts from the final top_k (change 2)
 RAG_DEDUPE_OVERLAP = 0.5         # duplicates: half the smaller chunk's 8-word runs also appear in the other

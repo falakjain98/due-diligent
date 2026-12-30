@@ -32,7 +32,6 @@ indexed sections (Items 1, 1A, 7), usually because the total is only printed in 
 financial statements (Item 8), which aren't indexed: n-AAPL-net_income, n-BRK-B-revenue,
 n-JNJ-net_income, n-JPM-revenue, n-JPM-net_income, n-WMT-net_income, n-COST-revenue,
 n-COST-net_income. For example, Berkshire's MD&A reports revenue only by segment.
-[Company] had no question at all: its XBRL has no revenue under the concepts we look for.
 Keeping these would have measured what the index leaves out, not search or answers.
 
 ## What's measured
@@ -134,7 +133,7 @@ metric changed beyond noise. It's kept on: it costs nothing per question.
 ### 3. Chunk size
 
 A second index with 150-word chunks and 30-word overlap: 4,371 chunks (300-word: 2,142),
-about $0.011 to build. With the same 5 excerpts, accuracy was unchanged (0 [-3, +3]),
+about $0.015 to build. With the same 5 excerpts, accuracy was unchanged (0 [-3, +3]),
 citation support was 92% against 88% (+5 [-2, +12], can't tell), and the run cost 43% less
 ($0.035 against $0.061), because the reranker and the answer read half as many words.
 Giving the model 10 small excerpts (about the same words as 5 large ones) didn't help:
@@ -158,7 +157,7 @@ at 43% lower cost, with keyword search actually working. `config.py`: `RAG_COLLE
 |---|---|
 | One eval run (54 questions, answers + judge) | about $0.08 (300-word chunks), $0.05 (150-word) |
 | All 9 runs this week | about $0.55 |
-| Second index (150-word chunks) | about $0.011 |
+| Second index (150-word chunks) | about $0.015 |
 
 ## Limits and next steps
 

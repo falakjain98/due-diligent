@@ -130,7 +130,7 @@ def test_retriever_dedupe_fills_top_k_from_the_next_candidates():
     paragraph = "Export controls on data center chips to China could hurt sales and margins this year."
     chunks = CHUNKS + [chunk("NVDA", "1", 0, paragraph.replace("hurt", "reduce") + " " + CHUNKS[2].text)]
     index = make_index(chunks)
-    plain = Retriever(index, hybrid=True, top_k=3).search("export controls China")
+    plain = Retriever(index, hybrid=True, top_k=3, dedupe=False).search("export controls China")
     deduped = Retriever(index, hybrid=True, top_k=3, dedupe=True).search("export controls China")
     assert len(deduped.chunks) == 3 and deduped.duplicate_ids and not plain.duplicate_ids
     assert len({c.text for c in deduped.chunks}) == 3

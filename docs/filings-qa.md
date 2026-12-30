@@ -37,15 +37,15 @@ python scripts/try_filings_qa.py                  # 10 fixed questions, saved fo
 
 ## Index
 
-20 companies (the 10 sample tickers plus 10 more large S&P 500 names), latest 10-K each:
-**4,371 chunks, about 544,638 words (~735,000 tokens)**. At $0.02 per million tokens,
-building the index costs about 1.1 cents (estimated from the token count). Rebuilding
+19 companies (the 10 sample tickers plus 10 more large S&P 500 names), latest 10-K each:
+**4,371 chunks, about 547,911 words (~739,679 tokens)**. At $0.02 per million tokens,
+building the index costs about 1.5 cents (estimated from the token count). Rebuilding
 costs nothing: chunk ids are stable, so stored chunks are skipped ("Added 0 new chunks").
 
 ## First look: 10 questions
 
 Hybrid search + reranker, prompt v1. "Rank" is where the expected company and section
-first appeared in each step (1 = top; blank = not in the top 20).
+first appeared in each step (1 = top; blank = not in the top 20 ).
 
 | id | kind | vector | keyword | fused | final | correct | citations ok | notes |
 |---|---|---|---|---|---|---|---|---|
@@ -127,7 +127,7 @@ Most input tokens are the reranker reading 20 candidate chunks; the answer call 
 
 ## Limits
 
-- 20 companies, latest 10-K only, Items 1, 1A and 7 only: no financial statements (Item 8),
+- 19 companies, latest 10-K only, Items 1, 1A and 7 only: no financial statements (Item 8),
   no earnings releases, no older filings.
 - Sections come from "Item N." headings; a filing with unusual headings loses that section.
 - BM25 tokenizer bug with possessives: fixed in week 8 ([eval](filings-qa-eval.md)).
