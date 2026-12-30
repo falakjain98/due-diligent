@@ -1,0 +1,30 @@
+{
+  "name": "tokenizer-norerank",
+  "started": "2026-12-30T00:12:52",
+  "rerank": false,
+  "hybrid": true,
+  "dedupe": false,
+  "top_k": 5,
+  "collection": "filings_v1",
+  "candidates": 20,
+  "qa_model": "gpt-6-luna",
+  "prompt_version": "v1",
+  "judge_model": "gpt-6-luna",
+  "questions_file": "evals/filings_qa_questions.csv",
+  "summary": {
+    "questions": 54,
+    "hit_rate": 0.878,
+    "keyword_hit_20": 0.918,
+    "other_company_excerpts": 0.551,
+    "accuracy": 0.833,
+    "numeric_accuracy": 0.733,
+    "written_accuracy": 0.947,
+    "refusal_accuracy": 1.0,
+    "citation_support": 0.833,
+    "answers_with_invalid_citations": 0,
+    "answers_with_unsupported_numbers": 1,
+    "cost_usd": 0.0131,
+    "median_latency_s": 1.1,
+    "judge_cost_usd": 0.016
+  }
+}

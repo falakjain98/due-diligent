@@ -135,6 +135,12 @@ pick 5 excerpts; Python checks every citation. First look: 9 of 10 questions cor
 right section found for 8 of 8. Details in [docs/filings-qa.md](docs/filings-qa.md).
 Summaries of filings, not investment advice.
 
+Evaluate it (about 5 cents a run; see [docs/filings-qa-eval.md](docs/filings-qa-eval.md)):
+
+    python scripts/make_eval_set.py                 # the question set and XBRL answer key (once)
+    python scripts/run_eval.py baseline             # run, grade and save
+    python scripts/compare_evals.py baseline other  # differences with 95% intervals
+
 ## Configuration
 All settings live in `src/due_diligent/config.py`. Edit them there; no code changes needed.
  
@@ -169,6 +175,7 @@ due-diligent/
 │   └── sp500_tickers.csv       # 10-ticker sample for fast local runs
 ├── output/                     # local results (git-ignored)
 ├── data/                       # SEC downloads (git-ignored)
+├── evals/                      # frozen question set and every eval run's results (committed)
 ├── src/due_diligent/
 │   ├── config.py               # all settings and screening thresholds
 │   ├── data.py                 # fetches raw company data (DataSource interface + yfinance)
@@ -186,9 +193,11 @@ due-diligent/
 │   ├── xbrl.py                 # checks extracted numbers against XBRL company facts
 │   ├── tools.py                # the screener as LLM tools: validated inputs, JSON outputs
 │   ├── assistant.py            # tool-calling loop (OpenAI) with a round limit and grounding check
-│   ├── chunking.py             # 10-K sections cut into ~300-word chunks with citation metadata
+│   ├── chunking.py             # 10-K sections cut into ~150 -word chunks with citation metadata
 │   ├── retrieval.py            # Chroma index, BM25, rank fusion, LLM reranker
-│   └── filings_qa.py           # answers from excerpts with [n] citations, checked in Python
+│   ├── filings_qa.py           # answers from excerpts with [n] citations, checked in Python
+│   ├── evals.py                # eval question set, XBRL answer key, grading, LLM judge
+│   └── stats.py                # bootstrap intervals, McNemar test, judge agreement
 ├── docs/                       # notes and write-ups (LLM fundamentals, provider comparison, 10-K extraction)
 ├── scripts/                    # one-off experiments, not part of the package
 ├── tests/                      # pytest suite, no network needed
@@ -234,7 +243,7 @@ API times measured with `curl -w "%{time_total}"` against a local uvicorn on EC2
 - **[Done]** **Read the filings:** pull 10-Ks from SEC EDGAR and extract structured, validated data with an LLM, checked against XBRL ([results](docs/10k-extraction.md))
 - **[Done]** **Tool calling:** the screener as three validated, read-only LLM tools, with a 13-question graded run ([results](docs/tool-calling.md))
 - **[Done]** **Ask the filings:** retrieval over 10-K sections (Chroma, hybrid BM25 + vectors, LLM reranker) with checked citations ([results](docs/filings-qa.md))
-- **Evaluate the filings Q&A:** a 50+ question eval set with XBRL-checked numbers, measuring retrieval hit rate, accuracy and citation correctness
+- **[Done]** **Evaluate the filings Q&A:** 54 questions with XBRL-checked numbers and a calibrated LLM judge; three changes measured with bootstrap intervals and McNemar tests ([results](docs/filings-qa-eval.md))
 - **Research analyst agent:** screen, read the filings, and write a cited one-page memo per company, with guardrails against prompt injection and against anything resembling investment advice
 - **Deploy:** cloud deployment with tracing of every LLM call (cost, latency, tokens)
-- **Ideas:** earnings releases in the index; a dedicated reranker (cross-encoder or rerank API)
+- **Ideas:** earnings releases in the index; a dedicated reranker (cross-encoder or rerank API); more eval questions; a judge from a second provider; route number questions to XBRL instead of search

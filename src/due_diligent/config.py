@@ -69,12 +69,21 @@ ASSISTANT_MAX_ROUNDS = 5   # model calls per question; stops a confused model fr
 # Filings Q&A: chunk 10-K sections, embed them, search, answer with citations
 EMBEDDING_MODEL = "text-embedding-3-small"  # same model as the week 4 embeddings experiment
 RAG_INDEX_DIR = "data/rag"       # git-ignored, like data/edgar; delete it to rebuild from scratch
-RAG_COLLECTION = "filings_v1"    # new name when chunking or the embedding model changes
-CHUNK_MAX_WORDS = 300            # about 400 tokens: a few paragraphs, one idea or two
-CHUNK_OVERLAP_WORDS = 60         # a new chunk repeats the previous chunk's last paragraph if it is this short
+RAG_COLLECTION = "filings_150w"    # new name when chunking or the embedding model changes
+CHUNK_MAX_WORDS = 150            # about 200 tokens: a paragraph or two
+CHUNK_OVERLAP_WORDS = 30         # a new chunk repeats the previous chunk's last paragraph if it is this short
+RAG_DEDUPE = True                # drop near-duplicate excerpts from the final top_k (week 8)
 RAG_CANDIDATES = 20              # how many chunks each search (vector, keyword) returns before fusing
 RAG_TOP_K = 5                    # chunks the answer model sees
 RAG_HYBRID = True                # False = vector search only (for before/after comparisons)
 RAG_RERANK = True                # False = skip the reranker (saves one model call per question)
 QA_MODEL = OPENAI_MODEL          # answers and reranking, same cost reason as weeks 5 and 6
 QA_REASONING_EFFORT = "low"
+
+# Evaluating the filings Q&A
+EVAL_QUESTIONS = "evals/filings_qa_questions.csv"  # the fixed question set; regenerate only on purpose
+EVAL_RUNS_DIR = "evals/runs"     # one folder per run: results.csv (committed) + config.json
+EVAL_NUMBER_TOLERANCE = 0.005    # an answer's number counts if within 0.5% of XBRL
+JUDGE_MODEL = OPENAI_MODEL       # grades answers and citations; checked against your own grades first
+JUDGE_REASONING_EFFORT = "medium"  # a judge should think a bit more than the system it grades
+RAG_DEDUPE_OVERLAP = 0.5         # duplicates: half the smaller chunk's 8-word runs also appear in the other

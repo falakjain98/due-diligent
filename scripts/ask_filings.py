@@ -15,11 +15,14 @@ from due_diligent.filings_qa import FilingsQA, answer_cost
 from due_diligent.retrieval import FilingIndex, LLMReranker, OpenAIEmbedder, Retriever, open_collection
 
 
-def build_qa(rerank: bool = config.RAG_RERANK, hybrid: bool = config.RAG_HYBRID) -> FilingsQA:
-    index = FilingIndex(open_collection(), OpenAIEmbedder())
+def build_qa(rerank: bool = config.RAG_RERANK, hybrid: bool = config.RAG_HYBRID,
+             dedupe: bool = config.RAG_DEDUPE, top_k: int = config.RAG_TOP_K,
+             collection: str = config.RAG_COLLECTION) -> FilingsQA:
+    index = FilingIndex(open_collection(name=collection), OpenAIEmbedder())
     if index.count() == 0:
-        raise SystemExit("The index is empty: run python scripts/build_index.py first.")
-    retriever = Retriever(index, reranker=LLMReranker() if rerank else None, hybrid=hybrid)
+        raise SystemExit(f"The index {collection!r} is empty: run python scripts/build_index.py first.")
+    retriever = Retriever(index, reranker=LLMReranker() if rerank else None, hybrid=hybrid,
+                          dedupe=dedupe, top_k=top_k)
     return FilingsQA(retriever)
 
 

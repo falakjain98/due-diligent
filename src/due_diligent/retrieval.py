@@ -131,11 +131,16 @@ of on or our than that the their this to was were what when where which who why 
 we us you your they them""".split())
 _TOKEN = re.compile(r"[a-z0-9]+(?:[.&'-][a-z0-9]+)*")
 
-
 def tokenize(text: str) -> list[str]:
-    """Lowercase words and numbers, stop words removed: 'Apple's iPhone revenue' -> ["apple's", 'iphone', 'revenue']."""
-    return [token for token in _TOKEN.findall(text.lower()) if token not in _STOPWORDS]
+    """Lowercase words and numbers, stop words removed: 'Apple’s iPhone revenue' -> ['apple', 'iphone', 'revenue'].
 
+    Curly apostrophes count as straight ones, and a possessive 's is dropped, so "Tesla's"
+    in a question matches "Tesla, Inc." in a chunk header. (Before week 8 it kept "tesla's"
+    as one token, so company names in questions never matched: see docs/filings-qa-eval.md.)
+    """
+    text = text.lower().replace("\u2019", "'")
+    tokens = (token[:-2] if token.endswith("'s") else token for token in _TOKEN.findall(text))
+    return [token for token in tokens if token and token not in _STOPWORDS]
 
 class KeywordIndex:
     """BM25 over the chunk texts: rewards chunks that share the question's rarer words."""
@@ -242,6 +247,38 @@ class LLMReranker:
         return [chunks[n - 1] for n in order]
 
 
+# --- dropping near-duplicate excerpts ---------------------------------------------------------
+
+def _shingles(text: str, size: int = 8) -> set[tuple[str, ...]]:
+    words = text.lower().split()
+    return {tuple(words[i:i + size]) for i in range(max(len(words) - size + 1, 1))}
+
+
+def overlap(a: str, b: str) -> float:
+    """Share of the shorter text's 8-word runs that also appear in the other (0 to 1).
+
+    Filings often repeat a paragraph word for word in Item 1 and Item 7, so two chunks
+    can carry the same text. Runs of 8 words almost never repeat by chance.
+    """
+    first, second = _shingles(a), _shingles(b)
+    return len(first & second) / min(len(first), len(second))
+
+
+def drop_duplicates(chunks: list[Chunk], top_k: int,
+                    threshold: float = config.RAG_DEDUPE_OVERLAP) -> tuple[list[Chunk], list[str]]:
+    """The best top_k chunks, skipping any that mostly repeats one already kept. Returns (kept, dropped ids)."""
+    kept: list[Chunk] = []
+    dropped: list[str] = []
+    for chunk in chunks:
+        if len(kept) == top_k:
+            break
+        if any(overlap(chunk.text, other.text) >= threshold for other in kept):
+            dropped.append(chunk.id)
+        else:
+            kept.append(chunk)
+    return kept, dropped
+
+
 # --- everything together -------------------------------------------------------------------
 
 @dataclass
@@ -253,15 +290,17 @@ class Retrieval:
     keyword_ids: list[str] = field(default_factory=list)
     fused_ids: list[str] = field(default_factory=list)
     reranked: bool = False
+    duplicate_ids: list[str] = field(default_factory=list)  # skipped as near-copies (dedupe on)
 
 
 class Retriever:
     def __init__(self, index: FilingIndex, reranker: Reranker | None = None,
                  hybrid: bool = config.RAG_HYBRID, candidates: int = config.RAG_CANDIDATES,
-                 top_k: int = config.RAG_TOP_K):
+                 top_k: int = config.RAG_TOP_K, dedupe: bool = config.RAG_DEDUPE):
         self.index = index
         self.reranker = reranker
         self.hybrid = hybrid
+        self.dedupe = dedupe
         self.candidates = candidates
         self.top_k = top_k
         self._keywords: KeywordIndex | None = None  # built on first use, from what's in the index
@@ -281,8 +320,12 @@ class Retriever:
         candidates = [by_id[i] for i in fused_ids][:self.candidates]  # two lists of 20 can fuse to 40
         if self.reranker is not None:
             candidates = self.reranker.rerank(question, candidates)
+        if self.dedupe:
+            final, duplicates = drop_duplicates(candidates, self.top_k)
+        else:
+            final, duplicates = candidates[:self.top_k], []
         return Retrieval(
-            question=question, chunks=candidates[:self.top_k],
+            question=question, chunks=final,
             vector_ids=[c.id for c in vector_hits], keyword_ids=[c.id for c in keyword_hits],
-            fused_ids=fused_ids, reranked=self.reranker is not None,
+            fused_ids=fused_ids, reranked=self.reranker is not None, duplicate_ids=duplicates,
         ) 

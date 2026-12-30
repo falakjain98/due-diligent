@@ -7,7 +7,7 @@ from chromadb.config import Settings
 
 from due_diligent.chunking import Chunk
 from due_diligent.retrieval import (FilingIndex, KeywordIndex, LLMReranker, PassageScore, RerankReply,
-                                    Retriever, reciprocal_rank_fusion, tokenize)
+                                    Retriever, drop_duplicates, overlap, reciprocal_rank_fusion, tokenize)
 
 def chunk(ticker: str, item: str, position: int, text: str) -> Chunk:
     return Chunk(id=f"{ticker}-acc-{item}-{position:03d}", ticker=ticker, company=f"{ticker} Corp", form="10-K",
@@ -115,3 +115,39 @@ def test_retriever_uses_the_reranker_order():
     client = FakeParseClient([(1, 0), (2, 0), (3, 0), (4, 3)])
     result = Retriever(make_index(), reranker=LLMReranker(client=client), candidates=4, top_k=1).search("x")
     assert result.reranked and result.chunks[0].id == result.fused_ids[3]
+# --- week 8 --------------------------------------------------------------------------------
+
+def test_overlap_and_drop_duplicates():
+    paragraph = " ".join(f"word{i}" for i in range(40))
+    a = chunk("AVGO", "1", 17, paragraph + " plus business detail")
+    b = chunk("AVGO", "7", 6, paragraph + " plus results detail")          # same paragraph, other Item
+    c = chunk("AVGO", "7", 7, "Completely different text about VMware cloud foundation revenue growth.")
+    assert overlap(a.text, b.text) > 0.8 and overlap(a.text, c.text) == 0
+    kept, dropped = drop_duplicates([a, b, c], top_k=2)
+    assert [k.id for k in kept] == [a.id, c.id] and dropped == [b.id]
+
+def test_retriever_dedupe_fills_top_k_from_the_next_candidates():
+    paragraph = "Export controls on data center chips to China could hurt sales and margins this year."
+    chunks = CHUNKS + [chunk("NVDA", "1", 0, paragraph.replace("hurt", "reduce") + " " + CHUNKS[2].text)]
+    index = make_index(chunks)
+    plain = Retriever(index, hybrid=True, top_k=3, dedupe=False).search("export controls China")
+    deduped = Retriever(index, hybrid=True, top_k=3, dedupe=True).search("export controls China")
+    assert len(deduped.chunks) == 3 and deduped.duplicate_ids and not plain.duplicate_ids
+    assert len({c.text for c in deduped.chunks}) == 3
+
+def test_tokenize_drops_possessives_so_company_names_match():
+    assert tokenize("What are Tesla's main risks?") == ["tesla", "main", "risks"]
+    assert tokenize("the company’s products") == ["company", "products"]        # curly apostrophe
+    assert tokenize("Tesla, Inc. (TSLA) 10-K") == ["tesla", "inc", "tsla", "10-k"]
+
+def test_keyword_search_finds_the_company_named_with_a_possessive():
+    # Before the fix, "tesla's" never matched "Tesla" in the header, so P&G's chunk (which
+    # shares "suppliers") won. Three companies, because BM25 gives a word in half the chunks no weight.
+    names = {"TSLA": "Tesla", "PG": "Procter", "HD": "Home Depot"}
+    chunks = [chunk("TSLA", "1a", 0, "Shortages of battery cells could delay production."),
+              chunk("PG", "1a", 0, "Our suppliers may fail to deliver raw materials and packaging."),
+              chunk("HD", "1a", 0, "Store traffic depends on the housing market.")]
+    for c in chunks:  # make the header carry the real company names, as in the index
+        object.__setattr__(c, "company", names[c.ticker])
+    hits = KeywordIndex(chunks).search("What are Tesla's main risks from suppliers?")
+    assert hits[0].ticker == "TSLA"
